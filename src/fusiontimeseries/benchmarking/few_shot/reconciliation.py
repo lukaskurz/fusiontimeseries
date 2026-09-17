@@ -68,6 +68,8 @@ from fusiontimeseries.lib.conditioning import ConditionRegistry
 
 __all__ = [
     "PHASE0_STEPS",
+    "RAW_STEPS",
+    "phase_steps",
     "Phase0BenchmarkProvider",
     "phase0_context_index",
     "phase0_tail_mean_deltas",
@@ -76,6 +78,14 @@ __all__ = [
 
 #: Length of a ``[0::3]`` subsample of an 800-step raw trace (ceil(800/3)).
 PHASE0_STEPS: int = 267
+
+#: Raw simulation length the three subsample phases are cut from.
+RAW_STEPS: int = 800
+
+
+def phase_steps(phase: int) -> int:
+    """Length of the ``[phase::3]`` subsample of an 800-step raw trace."""
+    return len(range(phase, RAW_STEPS, 3))
 
 
 class Phase0BenchmarkProvider:
@@ -93,16 +103,31 @@ class Phase0BenchmarkProvider:
     trace -> ``raw_id``, OOD trace -> ``int(dump_key) - 4000``.
     """
 
-    def __init__(self, device: str = "cpu") -> None:
+    def __init__(self, device: str = "cpu", phase: int = 0) -> None:
         from fusiontimeseries.finetuning.chronos2.dataset import Chronos2Dataset
         from fusiontimeseries.finetuning.chronos2.train_bilinear import (
             build_fts_config,
             ensure_flat_flux_data,
         )
 
+        assert phase in (0, 1, 2), f"phase must be 0, 1 or 2, got {phase}"
+        self.phase: int = phase
+        self.steps: int = phase_steps(phase)
+
         fts_config = build_fts_config(device, max_steps=4000)
         fts_config.data_path = ensure_flat_flux_data()
-        benchmark_data = Chronos2Dataset.get_benchmark_flux_traces(fts_config)
+        # Same source as Chronos2Dataset.get_benchmark_flux_traces, but the
+        # subsample offset is ours: that path hard-codes offset 0.
+        benchmark_data: dict[str, dict[int, list[float]]] = {"id": {}, "ood": {}}
+        for entry in Chronos2Dataset.load_flux_data(fts_config):
+            if not entry.is_benchmark:
+                continue
+            raw = np.asarray(entry.energy_flux, dtype=np.float32)
+            assert raw.shape == (RAW_STEPS,), (
+                f"benchmark trace {entry.distribution}/{entry.idx} has {raw.shape[0]} "
+                f"raw steps, expected {RAW_STEPS}"
+            )
+            benchmark_data[entry.distribution][entry.idx] = raw[phase::3]
         mapping = load_mapping()["benchmark_traces"]
 
         self._id: dict[str, torch.Tensor] = {}
@@ -114,20 +139,18 @@ class Phase0BenchmarkProvider:
             else:
                 flux_data = benchmark_data["ood"][int(entry["dump_key"]) - 4000]
                 target = self._ood
-            target[trace_key] = torch.tensor(
-                np.asarray(flux_data.energy_flux, dtype=np.float32), dtype=torch.float32
-            )
+            target[trace_key] = torch.tensor(flux_data, dtype=torch.float32)
 
         assert set(self._id) == set(IN_DISTRIBUTION_ITERATIONS), (
-            f"Phase-0 ID keys {sorted(self._id)} != benchmark ID keys"
+            f"Phase-{phase} ID keys {sorted(self._id)} != benchmark ID keys"
         )
         assert set(self._ood) == set(OUT_OF_DISTRIBUTION_ITERATIONS), (
-            f"Phase-0 OOD keys {sorted(self._ood)} != benchmark OOD keys"
+            f"Phase-{phase} OOD keys {sorted(self._ood)} != benchmark OOD keys"
         )
         for key, tensor in {**self._id, **self._ood}.items():
-            assert tensor.shape == (PHASE0_STEPS,), (
-                f"Phase-0 trace {key} has {tuple(tensor.shape)} steps, "
-                f"expected ({PHASE0_STEPS},)"
+            assert tensor.shape == (self.steps,), (
+                f"Phase-{phase} trace {key} has {tuple(tensor.shape)} steps, "
+                f"expected ({self.steps},)"
             )
 
     def get_id(self, iteration: str) -> torch.Tensor:

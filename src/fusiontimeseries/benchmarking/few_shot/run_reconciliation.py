@@ -68,9 +68,9 @@ from fusiontimeseries.benchmarking.few_shot.presentation import (
     make_concat_forecast_fn,
 )
 from fusiontimeseries.benchmarking.few_shot.reconciliation import (
-    PHASE0_STEPS,
     Phase0BenchmarkProvider,
     make_phase0_finetuned_forecast_fn,
+    phase_steps,
 )
 from fusiontimeseries.benchmarking.few_shot.rerun_ksweep import (
     MODEL_SLUGS,
@@ -91,8 +91,9 @@ class ReconciliationRunner:
 
     def __init__(self, args: argparse.Namespace) -> None:
         self.device: str = args.device
-        self.save_dir: Path = args.save_dir
-        self.provider = Phase0BenchmarkProvider(device=args.device)
+        self.phase: int = args.phase
+        self.save_dir: Path = args.save_dir or default_save_dir(args.phase)
+        self.provider = Phase0BenchmarkProvider(device=args.device, phase=args.phase)
         self.pool = create_example_pool(
             exclude_ids=set(ID_TEST_RAW_IDS), target_length=None
         )
@@ -147,7 +148,7 @@ class ReconciliationRunner:
             provider=self.provider,
             save=False,
         )
-        out_path = save_reconciliation(results, self.save_dir, method, k)
+        out_path = save_reconciliation(results, self.save_dir, method, k, self.phase)
         print(
             f"[{method}] k={k}: ID {results.in_distribution.rmse:.2f}, "
             f"OOD {results.out_of_distribution.rmse:.2f} "
@@ -162,10 +163,22 @@ class ReconciliationRunner:
             torch.mps.empty_cache()
 
 
+def default_save_dir(phase: int) -> Path:
+    """Phase 0 keeps the original v8 folder; other phases get their own folder.
+
+    ``analyze_reconciliation.load_v8`` globs every ``*_reconciliation.json`` in a
+    folder and keys cells by strategy, so mixing phases in one folder would let
+    the last-written phase silently replace the other.
+    """
+    if phase == 0:
+        return DEFAULT_SAVE_DIR
+    return DEFAULT_SAVE_DIR.with_name(f"{DEFAULT_SAVE_DIR.name}_phase{phase}")
+
+
 def save_reconciliation(
-    results: FewShotRunResults, save_dir: Path, method: str, k: int
+    results: FewShotRunResults, save_dir: Path, method: str, k: int, phase: int = 0
 ) -> Path:
-    """Write a result JSON tagged as a Phase-0 reconciliation cell.
+    """Write a result JSON tagged as a reconciliation cell for ``[phase::3]``.
 
     Adds ``protocol``/``trace_phase``/``trace_steps`` markers and uses the
     ``*_reconciliation.json`` suffix so the file is distinguishable from a
@@ -173,21 +186,23 @@ def save_reconciliation(
     """
     save_dir.mkdir(parents=True, exist_ok=True)
     data = results.model_dump()
-    data["protocol"] = "phase0_reconciliation"
-    data["trace_phase"] = "[0::3]"
-    data["trace_steps"] = PHASE0_STEPS
+    data["protocol"] = f"phase{phase}_reconciliation"
+    data["trace_phase"] = f"[{phase}::3]"
+    data["trace_steps"] = phase_steps(phase)
     out_path = save_dir / f"{results.timestamp}_{method}_k{k}_reconciliation.json"
     with open(out_path, "w") as f:
         json.dump(data, f, indent=2)
     return out_path
 
 
-def method_label(slug: str, strategy: str, win: int | None = None) -> str:
-    """``{slug}_{strategy}__shared-mean[-win512]-phase0`` for a model cell."""
+def method_label(
+    slug: str, strategy: str, win: int | None = None, phase: int = 0
+) -> str:
+    """``{slug}_{strategy}__shared-mean[-win512]-phase{p}`` for a model cell."""
     tokens = ["shared", "mean"]
     if win is not None:
         tokens.append(f"win{win}")
-    tokens.append("phase0")
+    tokens.append(f"phase{phase}")
     return f"{slug.replace('/', '_')}_{strategy}__{'-'.join(tokens)}"
 
 
@@ -203,9 +218,13 @@ def run_base_chronos2(runner: ReconciliationRunner) -> None:
     forecast_fn = make_concat_forecast_fn(
         chronos2_predict_from_pipeline(pipeline, POINT_STAT), "shared"
     )
-    runner.run_cell(forecast_fn, slug, "zeroshot", 0, method_label(slug, "zeroshot"))
     runner.run_cell(
-        forecast_fn, slug, "mmr_euclid", 5, method_label(slug, "mmr_euclid"),
+        forecast_fn, slug, "zeroshot", 0,
+        method_label(slug, "zeroshot", phase=runner.phase),
+    )
+    runner.run_cell(
+        forecast_fn, slug, "mmr_euclid", 5,
+        method_label(slug, "mmr_euclid", phase=runner.phase),
         select_fn=runner.mmr,
     )
     runner.cleanup(pipeline, forecast_fn)
@@ -216,9 +235,13 @@ def run_bolt(runner: ReconciliationRunner) -> None:
     print(f"\n=== {slug} (bf16) on {runner.device} ===", flush=True)
     predict_fn = make_chronos_bolt_predict(runner.device, POINT_STAT)
     forecast_fn = make_concat_forecast_fn(predict_fn, "shared")
-    runner.run_cell(forecast_fn, slug, "zeroshot", 0, method_label(slug, "zeroshot"))
     runner.run_cell(
-        forecast_fn, slug, "mmr_euclid", 10, method_label(slug, "mmr_euclid"),
+        forecast_fn, slug, "zeroshot", 0,
+        method_label(slug, "zeroshot", phase=runner.phase),
+    )
+    runner.run_cell(
+        forecast_fn, slug, "mmr_euclid", 10,
+        method_label(slug, "mmr_euclid", phase=runner.phase),
         select_fn=runner.mmr,
     )
     runner.cleanup(predict_fn, forecast_fn)
@@ -237,12 +260,12 @@ def run_finetuned_full(runner: ReconciliationRunner, checkpoint: Path) -> None:
     )
     runner.run_cell(
         forecast_fn, FINETUNED_SLUG, "zeroshot", 0,
-        method_label(FINETUNED_SLUG, "zeroshot"), checkpoint=ck,
+        method_label(FINETUNED_SLUG, "zeroshot", phase=runner.phase), checkpoint=ck,
     )
     runner.run_cell(
         forecast_fn, FINETUNED_SLUG, "mmr_euclid", 5,
-        method_label(FINETUNED_SLUG, "mmr_euclid"), select_fn=runner.mmr,
-        checkpoint=ck,
+        method_label(FINETUNED_SLUG, "mmr_euclid", phase=runner.phase),
+        select_fn=runner.mmr, checkpoint=ck,
     )
     runner.cleanup(pipeline, forecast_fn)
 
@@ -262,7 +285,7 @@ def run_finetuned_win512(runner: ReconciliationRunner, checkpoint: Path) -> None
     )
     runner.run_cell(
         forecast_fn, FINETUNED_SLUG, "mmr_euclid", 5,
-        method_label(FINETUNED_SLUG, "mmr_euclid", win=FT_TRAIN_CONTEXT),
+        method_label(FINETUNED_SLUG, "mmr_euclid", win=FT_TRAIN_CONTEXT, phase=runner.phase),
         select_fn=runner.mmr, checkpoint=ck, model_context_window=FT_TRAIN_CONTEXT,
     )
     runner.cleanup(pipeline, forecast_fn)
@@ -276,7 +299,9 @@ def run_baselines(runner: ReconciliationRunner) -> None:
         "knn_copy_k5": make_knn_copy_forecast(runner.pool, k=5),
     }
     for method, forecast_fn in baselines.items():
-        runner.run_cell(forecast_fn, "baseline", method, 0, f"{method}-phase0")
+        runner.run_cell(
+            forecast_fn, "baseline", method, 0, f"{method}-phase{runner.phase}"
+        )
 
 
 ########################################################
@@ -287,12 +312,15 @@ def run_baselines(runner: ReconciliationRunner) -> None:
 def smoke(runner: ReconciliationRunner, args: argparse.Namespace) -> None:
     print(f"\n=== Smoke: reconciliation checks on {args.device} ===", flush=True)
 
-    # S1 — provider sanity: 11 keys, 267 steps
+    # S1 — provider sanity: 11 keys, phase_steps(phase) steps
+    steps = runner.provider.steps
     n = len(list(runner.provider.items()))
-    assert n == 11, f"S1: expected 11 Phase-0 traces, got {n}"
+    assert n == 11, f"S1: expected 11 Phase-{runner.phase} traces, got {n}"
     sample = runner.provider.get_id("iteration_8_ifft").numpy()
-    assert sample.shape == (PHASE0_STEPS,) and np.all(np.isfinite(sample))
-    print(f"✓ S1: Phase0 provider — 11 traces, {PHASE0_STEPS} steps, finite")
+    assert sample.shape == (steps,) and np.all(np.isfinite(sample))
+    print(
+        f"✓ S1: [{runner.phase}::3] provider — 11 traces, {steps} steps, finite"
+    )
 
     # S2 — leakage guard (already asserted in __init__, restated explicitly)
     leaked = sorted({ex.trace_id for ex in runner.pool} & ID_TEST_RAW_IDS)
@@ -333,10 +361,19 @@ def main() -> None:
     )
     parser.add_argument("--device", default="mps")
     parser.add_argument(
+        "--phase", type=int, default=0, choices=(0, 1, 2),
+        help="Subsample offset: traces are raw[phase::3] (0 = Severin's phase, "
+        "2 = the benchmark JSON phase)",
+    )
+    parser.add_argument(
         "--smoke", action="store_true",
         help="Provider sanity + one real base zeroshot trace + leakage guard; exit",
     )
-    parser.add_argument("--save-dir", type=Path, default=DEFAULT_SAVE_DIR)
+    parser.add_argument(
+        "--save-dir", type=Path, default=None,
+        help="Defaults to few_shot_v8_reconciliation for phase 0, "
+        "few_shot_v8_reconciliation_phase{p} otherwise",
+    )
     args = parser.parse_args()
     assert args.checkpoint.exists(), f"No checkpoint at {args.checkpoint}"
 
@@ -353,7 +390,7 @@ def main() -> None:
     run_baselines(runner)
     print(
         f"\n✅ Reconciliation run complete [{(time.perf_counter() - t0) / 60:.0f} min] "
-        f"-> {args.save_dir}",
+        f"-> {runner.save_dir}",
         flush=True,
     )
 

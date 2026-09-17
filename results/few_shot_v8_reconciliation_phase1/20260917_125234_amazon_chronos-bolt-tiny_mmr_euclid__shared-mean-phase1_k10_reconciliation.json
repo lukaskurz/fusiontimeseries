@@ -1,0 +1,284 @@
+{
+  "timestamp": "20260917_125234",
+  "method": "amazon_chronos-bolt-tiny_mmr_euclid__shared-mean-phase1",
+  "config": {
+    "device": "mps",
+    "model_slug": "amazon/chronos-bolt-tiny",
+    "model_prediction_length": 64,
+    "relevant_prediction_tail": 80,
+    "start_context_length": 80,
+    "k_shot": 10,
+    "random_seed": 42,
+    "example_format": "context_target_pairs",
+    "example_target_length": null,
+    "presentation": "concat",
+    "normalization": "shared",
+    "example_order": "similar_last",
+    "example_truncation_margin": null,
+    "op_covariates": null,
+    "point_stat": "mean",
+    "checkpoint": null,
+    "model_context_window": null
+  },
+  "seeds": [
+    42
+  ],
+  "n_seeds": 1,
+  "deterministic": true,
+  "in_distribution": {
+    "rmse": 27.794001466767615,
+    "se_rmse": 5.808529244167593,
+    "n_samples": 6,
+    "rmse_std_seeds": null,
+    "rmse_min": 27.794001466767615,
+    "rmse_max": 27.794001466767615
+  },
+  "out_of_distribution": {
+    "rmse": 39.59628565935268,
+    "se_rmse": 10.542499468742763,
+    "n_samples": 5,
+    "rmse_std_seeds": null,
+    "rmse_min": 39.59628565935268,
+    "rmse_max": 39.59628565935268
+  },
+  "per_seed": [
+    {
+      "seed": 42,
+      "example_ids": {
+        "iteration_8_ifft": [
+          108,
+          114,
+          145,
+          157,
+          272,
+          158,
+          203,
+          254,
+          187,
+          268
+        ],
+        "iteration_115_ifft": [
+          294,
+          270,
+          219,
+          2,
+          137,
+          161,
+          212,
+          107,
+          55,
+          275
+        ],
+        "iteration_131_ifft": [
+          196,
+          162,
+          191,
+          167,
+          194,
+          120,
+          197,
+          275,
+          266,
+          161
+        ],
+        "iteration_148_ifft": [
+          126,
+          93,
+          85,
+          238,
+          127,
+          286,
+          220,
+          275,
+          149,
+          74
+        ],
+        "iteration_235_ifft": [
+          121,
+          249,
+          147,
+          217,
+          112,
+          253,
+          135,
+          264,
+          273,
+          251
+        ],
+        "iteration_262_ifft": [
+          218,
+          104,
+          157,
+          193,
+          187,
+          132,
+          181,
+          184,
+          254,
+          154
+        ],
+        "ood_iteration_0_ifft_realpotens": [
+          169,
+          231,
+          193,
+          151,
+          236,
+          112,
+          249,
+          270,
+          132,
+          182
+        ],
+        "ood_iteration_1_ifft_realpotens": [
+          138,
+          225,
+          165,
+          230,
+          289,
+          117,
+          214,
+          269,
+          114,
+          179
+        ],
+        "ood_iteration_2_ifft_realpotens": [
+          66,
+          273,
+          96,
+          133,
+          20,
+          257,
+          173,
+          184,
+          234,
+          161
+        ],
+        "ood_iteration_3_ifft_realpotens": [
+          213,
+          96,
+          256,
+          108,
+          105,
+          136,
+          252,
+          238,
+          180,
+          243
+        ],
+        "ood_iteration_4_ifft_realpotens": [
+          201,
+          267,
+          195,
+          280,
+          208,
+          231,
+          266,
+          222,
+          241,
+          251
+        ]
+      },
+      "in_distribution": {
+        "rmse": 27.794001466767615,
+        "se_rmse": 5.808529244167593
+      },
+      "out_of_distribution": {
+        "rmse": 39.59628565935268,
+        "se_rmse": 10.542499468742763
+      },
+      "per_trace": [
+        {
+          "trace_key": "iteration_8_ifft",
+          "true_tail_mean": 145.32237243652344,
+          "pred_tail_mean": 105.2378158569336,
+          "error": -40.084556579589844,
+          "abs_error": 40.084556579589844,
+          "squared_error": 1606.7716761823394
+        },
+        {
+          "trace_key": "iteration_115_ifft",
+          "true_tail_mean": 75.1541519165039,
+          "pred_tail_mean": 80.49691772460938,
+          "error": 5.342765808105469,
+          "abs_error": 5.342765808105469,
+          "squared_error": 28.545146480260883
+        },
+        {
+          "trace_key": "iteration_131_ifft",
+          "true_tail_mean": 142.0455322265625,
+          "pred_tail_mean": 98.85005187988281,
+          "error": -43.19548034667969,
+          "abs_error": 43.19548034667969,
+          "squared_error": 1865.8495223803911
+        },
+        {
+          "trace_key": "iteration_148_ifft",
+          "true_tail_mean": 70.30220794677734,
+          "pred_tail_mean": 43.97847366333008,
+          "error": -26.323734283447266,
+          "abs_error": 26.323734283447266,
+          "squared_error": 692.9389866255369
+        },
+        {
+          "trace_key": "iteration_235_ifft",
+          "true_tail_mean": 113.28946685791016,
+          "pred_tail_mean": 107.16314697265625,
+          "error": -6.126319885253906,
+          "abs_error": 6.126319885253906,
+          "squared_error": 37.531795336457435
+        },
+        {
+          "trace_key": "iteration_262_ifft",
+          "true_tail_mean": 145.4038848876953,
+          "pred_tail_mean": 125.31901550292969,
+          "error": -20.084869384765625,
+          "abs_error": 20.084869384765625,
+          "squared_error": 403.4019782030955
+        },
+        {
+          "trace_key": "ood_iteration_0_ifft_realpotens",
+          "true_tail_mean": 65.84393310546875,
+          "pred_tail_mean": 79.35650634765625,
+          "error": 13.5125732421875,
+          "abs_error": 13.5125732421875,
+          "squared_error": 182.5896356254816
+        },
+        {
+          "trace_key": "ood_iteration_1_ifft_realpotens",
+          "true_tail_mean": 72.3154525756836,
+          "pred_tail_mean": 111.69825744628906,
+          "error": 39.38280487060547,
+          "abs_error": 39.38280487060547,
+          "squared_error": 1551.0053194761858
+        },
+        {
+          "trace_key": "ood_iteration_2_ifft_realpotens",
+          "true_tail_mean": 101.11923217773438,
+          "pred_tail_mean": 94.36885070800781,
+          "error": -6.7503814697265625,
+          "abs_error": 6.7503814697265625,
+          "squared_error": 45.567649986827746
+        },
+        {
+          "trace_key": "ood_iteration_3_ifft_realpotens",
+          "true_tail_mean": 184.36666870117188,
+          "pred_tail_mean": 147.18235778808594,
+          "error": -37.18431091308594,
+          "abs_error": 37.18431091308594,
+          "squared_error": 1382.672978081042
+        },
+        {
+          "trace_key": "ood_iteration_4_ifft_realpotens",
+          "true_tail_mean": 156.47073364257812,
+          "pred_tail_mean": 88.07852935791016,
+          "error": -68.39220428466797,
+          "abs_error": 68.39220428466797,
+          "squared_error": 4677.493606915756
+        }
+      ]
+    }
+  ],
+  "protocol": "phase1_reconciliation",
+  "trace_phase": "[1::3]",
+  "trace_steps": 267
+}

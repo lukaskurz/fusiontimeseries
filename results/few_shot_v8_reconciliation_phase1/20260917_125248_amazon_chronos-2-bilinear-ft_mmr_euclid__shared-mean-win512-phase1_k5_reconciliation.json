@@ -1,0 +1,229 @@
+{
+  "timestamp": "20260917_125248",
+  "method": "amazon_chronos-2-bilinear-ft_mmr_euclid__shared-mean-win512-phase1",
+  "config": {
+    "device": "mps",
+    "model_slug": "amazon/chronos-2-bilinear-ft",
+    "model_prediction_length": 64,
+    "relevant_prediction_tail": 80,
+    "start_context_length": 80,
+    "k_shot": 5,
+    "random_seed": 42,
+    "example_format": "context_target_pairs",
+    "example_target_length": null,
+    "presentation": "concat",
+    "normalization": "shared",
+    "example_order": "similar_last",
+    "example_truncation_margin": null,
+    "op_covariates": null,
+    "point_stat": "mean",
+    "checkpoint": "lora_weights.pt@6278329488a6",
+    "model_context_window": 512
+  },
+  "seeds": [
+    42
+  ],
+  "n_seeds": 1,
+  "deterministic": true,
+  "in_distribution": {
+    "rmse": 26.751301885615447,
+    "se_rmse": 7.558716719970612,
+    "n_samples": 6,
+    "rmse_std_seeds": null,
+    "rmse_min": 26.751301885615447,
+    "rmse_max": 26.751301885615447
+  },
+  "out_of_distribution": {
+    "rmse": 32.06787479370591,
+    "se_rmse": 8.037826617945417,
+    "n_samples": 5,
+    "rmse_std_seeds": null,
+    "rmse_min": 32.06787479370591,
+    "rmse_max": 32.06787479370591
+  },
+  "per_seed": [
+    {
+      "seed": 42,
+      "example_ids": {
+        "iteration_8_ifft": [
+          158,
+          203,
+          254,
+          187,
+          268
+        ],
+        "iteration_115_ifft": [
+          161,
+          212,
+          107,
+          55,
+          275
+        ],
+        "iteration_131_ifft": [
+          120,
+          197,
+          275,
+          266,
+          161
+        ],
+        "iteration_148_ifft": [
+          286,
+          220,
+          275,
+          149,
+          74
+        ],
+        "iteration_235_ifft": [
+          253,
+          135,
+          264,
+          273,
+          251
+        ],
+        "iteration_262_ifft": [
+          132,
+          181,
+          184,
+          254,
+          154
+        ],
+        "ood_iteration_0_ifft_realpotens": [
+          112,
+          249,
+          270,
+          132,
+          182
+        ],
+        "ood_iteration_1_ifft_realpotens": [
+          117,
+          214,
+          269,
+          114,
+          179
+        ],
+        "ood_iteration_2_ifft_realpotens": [
+          257,
+          173,
+          184,
+          234,
+          161
+        ],
+        "ood_iteration_3_ifft_realpotens": [
+          136,
+          252,
+          238,
+          180,
+          243
+        ],
+        "ood_iteration_4_ifft_realpotens": [
+          231,
+          266,
+          222,
+          241,
+          251
+        ]
+      },
+      "in_distribution": {
+        "rmse": 26.751301885615447,
+        "se_rmse": 7.558716719970612
+      },
+      "out_of_distribution": {
+        "rmse": 32.06787479370591,
+        "se_rmse": 8.037826617945417
+      },
+      "per_trace": [
+        {
+          "trace_key": "iteration_8_ifft",
+          "true_tail_mean": 145.32237243652344,
+          "pred_tail_mean": 93.40754699707031,
+          "error": -51.914825439453125,
+          "abs_error": 51.914825439453125,
+          "squared_error": 2695.1491004088894
+        },
+        {
+          "trace_key": "iteration_115_ifft",
+          "true_tail_mean": 75.1541519165039,
+          "pred_tail_mean": 66.253662109375,
+          "error": -8.900489807128906,
+          "abs_error": 8.900489807128906,
+          "squared_error": 79.21871880680555
+        },
+        {
+          "trace_key": "iteration_131_ifft",
+          "true_tail_mean": 142.0455322265625,
+          "pred_tail_mean": 117.66817474365234,
+          "error": -24.377357482910156,
+          "abs_error": 24.377357482910156,
+          "squared_error": 594.2555578495958
+        },
+        {
+          "trace_key": "iteration_148_ifft",
+          "true_tail_mean": 70.30220794677734,
+          "pred_tail_mean": 48.266536712646484,
+          "error": -22.03567123413086,
+          "abs_error": 22.03567123413086,
+          "squared_error": 485.57080673870223
+        },
+        {
+          "trace_key": "iteration_235_ifft",
+          "true_tail_mean": 113.28946685791016,
+          "pred_tail_mean": 123.83564758300781,
+          "error": 10.546180725097656,
+          "abs_error": 10.546180725097656,
+          "squared_error": 111.22192788642133
+        },
+        {
+          "trace_key": "iteration_262_ifft",
+          "true_tail_mean": 145.4038848876953,
+          "pred_tail_mean": 163.52505493164062,
+          "error": 18.121170043945312,
+          "abs_error": 18.121170043945312,
+          "squared_error": 328.37680376158096
+        },
+        {
+          "trace_key": "ood_iteration_0_ifft_realpotens",
+          "true_tail_mean": 65.84393310546875,
+          "pred_tail_mean": 88.58456420898438,
+          "error": 22.740631103515625,
+          "abs_error": 22.740631103515625,
+          "squared_error": 517.1363029861823
+        },
+        {
+          "trace_key": "ood_iteration_1_ifft_realpotens",
+          "true_tail_mean": 72.3154525756836,
+          "pred_tail_mean": 120.70588684082031,
+          "error": 48.39043426513672,
+          "abs_error": 48.39043426513672,
+          "squared_error": 2341.634128368518
+        },
+        {
+          "trace_key": "ood_iteration_2_ifft_realpotens",
+          "true_tail_mean": 101.11923217773438,
+          "pred_tail_mean": 109.72483825683594,
+          "error": 8.605606079101562,
+          "abs_error": 8.605606079101562,
+          "squared_error": 74.05645598866977
+        },
+        {
+          "trace_key": "ood_iteration_3_ifft_realpotens",
+          "true_tail_mean": 184.36666870117188,
+          "pred_tail_mean": 187.10096740722656,
+          "error": 2.7342987060546875,
+          "abs_error": 2.7342987060546875,
+          "squared_error": 7.476389413932338
+        },
+        {
+          "trace_key": "ood_iteration_4_ifft_realpotens",
+          "true_tail_mean": 156.47073364257812,
+          "pred_tail_mean": 109.55123138427734,
+          "error": -46.91950225830078,
+          "abs_error": 46.91950225830078,
+          "squared_error": 2201.439692166692
+        }
+      ]
+    }
+  ],
+  "protocol": "phase1_reconciliation",
+  "trace_phase": "[1::3]",
+  "trace_steps": 267
+}
