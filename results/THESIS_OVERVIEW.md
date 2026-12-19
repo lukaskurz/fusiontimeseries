@@ -1,4 +1,4 @@
-# Thesis experiments overview (as of 2026-12-19)
+# Thesis experiments overview (as of 2026-12-19, v1 to v13)
 
 Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end of the run, t up to ~1000). Test sets: dataset splits, adiabatic test_id 35 / test_ood 28, kinetic test_id 52 / test_ood 34. All numbers RMSE; details, CIs and tests in each folder's README.
 
@@ -14,10 +14,13 @@ Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end
 | v8 regressor_retrieval | t = 0 TSFM with examples at a regressor's level | kinetic: corrects the weak CV-picked GP (14.5 / 14.7 vs 16.7 / 25.9, sig.); ties strong boosting (7.7 / 7.0 vs 8.3 / 5.6); adiabatic worse |
 | v9 trajectory | whole-trace forecast from t = 0 | TSFM worse than the pointwise mean / median of the 5 retrieved traces on every score; no growth-phase restart |
 | v10 seeded | seed the t = 0 TSFM with the median trace start | onset fixed, trace and Q̄ now tie median5 (all n.s.) |
+| v11 uncertainty | calibrated Q̄ intervals | TSFM badly overconfident (80% coverage 0.11 to 0.17); quantile boosting best on kinetic, GP on adiabatic OOD |
+| v12 stacking | does the TSFM add information in an ensemble? | NNLS stack on train out-of-fold gives the TSFM weight 0 (both kinds) |
+| v13 fullres | 800-step dt 0.4 vs dt 1.2 (pilot, n = 10) | full resolution hurts: plain rollout diverges (169 vs 14), seeded 27 vs 12 |
 
 Reading so far
 1. Cheap linear-run information (γ(k_y), W(k_y), Q_QL) plus the four operating parameters is enough to predict Q̄ well from t = 0. The 80 nonlinear steps are not needed.
 2. Simple predictors on those features (kNN, GP, boosting) match or beat every TSFM setting tried. The TSFM is only strong with oracle-level examples.
 3. The one positive TSFM signal: on kinetic data it corrects a weak regressor's large errors (v8), and it does not destroy a strong regressor's estimate.
 
-Not yet done: full-phase 800-step version (only the old 300 runs have dt 0.4 traces); GyroSwin on the new test sets (the repro folder on the share only covers the old 6 / 5 runs and the old target); ensembles of TSFM and regressor; uncertainty / calibration.
+Not yet done: GyroSwin on the new test sets (the repro folder on the share only covers the old 6 / 5 runs and the old target); finetuning Chronos-2 directly on the t = 0 task (about 1 h training on the Mac, needs Lukas's OK).
