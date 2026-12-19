@@ -1,0 +1,23 @@
+# Thesis experiments overview (as of 2026-12-19)
+
+Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end of the run, t up to ~1000). Test sets: dataset splits, adiabatic test_id 35 / test_ood 28, kinetic test_id 52 / test_ood 34. All numbers RMSE; details, CIs and tests in each folder's README.
+
+| exp | question | main result |
+|---|---|---|
+| v1 ql_baseline | is C·Q_QL a strong baseline? (H3) | yes: adiabatic 15.5 / 30.8, kinetic 12.7 / 10.0; constant ~46 / 27 |
+| v2 h1_retrieval | does retrieval on γ, W, Q_QL help the 80-step TSFM? (H1) | not for the TSFM (31 to 35 for every retriever, oracle 32 / 29); kNN mean on γ 12.0 ID beats context retrievers (p 0.03) |
+| v3 h2_t0 | t = 0 TSFM vs 80-step TSFM (H2) | holds on ID (Bolt 24 to 28 vs 31 to 34), not on OOD (40 to 45 vs 33 to 35); oracle t = 0 13.1 OOD |
+| v4 anchor | does the TSFM add anything beyond a level hint? | no: anchored TSFM never beats the level alone (+3 to +12 ID) |
+| v5 finetuned | do the Practical Work finetuned models help? | at 80 steps yes (ft 14.8 / 28.0 vs base 24.3 / 32.9); at t = 0 no; base Chronos-2 t = 0 18.1 ID |
+| v6 retrieval | better OOD retrieval | kNN on γ + parameters 24.1 OOD (post hoc, p 0.049); TSFM with that level ties it (23.6) |
+| v7 regressors | learned regressors on cheap features | GP on 4 parameters 14.1 adiabatic OOD; boosting on params + lin 8.3 / 5.6 kinetic (best-of-9 on test, optimistic) |
+| v8 regressor_retrieval | t = 0 TSFM with examples at a regressor's level | kinetic: corrects the weak CV-picked GP (14.5 / 14.7 vs 16.7 / 25.9, sig.); ties strong boosting (7.7 / 7.0 vs 8.3 / 5.6); adiabatic worse |
+| v9 trajectory | whole-trace forecast from t = 0 | TSFM worse than the pointwise mean / median of the 5 retrieved traces on every score; no growth-phase restart |
+| v10 seeded | seed the t = 0 TSFM with the median trace start | onset fixed, trace and Q̄ now tie median5 (all n.s.) |
+
+Reading so far
+1. Cheap linear-run information (γ(k_y), W(k_y), Q_QL) plus the four operating parameters is enough to predict Q̄ well from t = 0. The 80 nonlinear steps are not needed.
+2. Simple predictors on those features (kNN, GP, boosting) match or beat every TSFM setting tried. The TSFM is only strong with oracle-level examples.
+3. The one positive TSFM signal: on kinetic data it corrects a weak regressor's large errors (v8), and it does not destroy a strong regressor's estimate.
+
+Not yet done: full-phase 800-step version (only the old 300 runs have dt 0.4 traces); GyroSwin on the new test sets (the repro folder on the share only covers the old 6 / 5 runs and the old target); ensembles of TSFM and regressor; uncertainty / calibration.
