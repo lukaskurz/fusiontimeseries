@@ -1,3 +1,5 @@
+> **OUTDATED (marked 2026-12-19):** the ICL-finetuning (ICF) numbers in this file predate the sibling-exclusion fix of 31 Aug 2026 and leak sibling traces (e.g. "OOD 7.49 vs 61.82"). Do not cite them. The valid post-fix numbers are in `results/few_shot_v12_icf_nosib/` and in the Practical Work report (rev3). Old results are kept for the record.
+
 # In-context finetuning — Phase 9 results (does training on demonstrations beat inherited ICL?)
 
 The v6 finetuned model's in-context ability is INHERITED from base pretraining — it was finetuned on single traces. Phase 9 trains the SAME BilinearLoRA recipe ON multi-example ICL concatenations (`Chronos2ICLDataset`, window 2048, k∈{1,3,5} per sample, query-only conditioning) with two retrieval modes:

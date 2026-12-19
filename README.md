@@ -1,3 +1,5 @@
+> **OUTDATED (marked 2026-12-19):** the ICL-finetuning (ICF) numbers in this file predate the sibling-exclusion fix of 31 Aug 2026 and leak sibling traces (e.g. "OOD 7.49 vs 61.82"). Do not cite them. The valid post-fix numbers are in `results/few_shot_v12_icf_nosib/` and in the Practical Work report (rev3). Old results are kept for the record.
+
 # ⚛️ Flux Time Series Prediction in Tokamak Reactors
 
 ![Python 3.13](https://img.shields.io/badge/python-3.13-blue?style=flat-square&logo=python&logoColor=white)
