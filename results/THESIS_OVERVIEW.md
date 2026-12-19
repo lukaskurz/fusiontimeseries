@@ -1,4 +1,4 @@
-# Thesis experiments overview (as of 2026-12-19, v1 to v13)
+# Thesis experiments overview (as of 2026-12-19, v1 to v15)
 
 Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end of the run, t up to ~1000). Test sets: dataset splits, adiabatic test_id 35 / test_ood 28, kinetic test_id 52 / test_ood 34. All numbers RMSE; details, CIs and tests in each folder's README.
 
@@ -17,6 +17,8 @@ Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end
 | v11 uncertainty | calibrated Q̄ intervals | TSFM badly overconfident (80% coverage 0.11 to 0.17); quantile boosting best on kinetic, GP on adiabatic OOD |
 | v12 stacking | does the TSFM add information in an ensemble? | NNLS stack on train out-of-fold gives the TSFM weight 0 (both kinds) |
 | v13 fullres | 800-step dt 0.4 vs dt 1.2 (pilot, n = 10) | full resolution hurts: plain rollout diverges (169 vs 14), seeded 27 vs 12 |
+| v14 error_analysis | what makes the test sets hard? | adiabatic OOD = sparse interior with high R/L_T, not extrapolation; kinetic OOD = ε extrapolation (0.19 to 0.30); errors do not grow with distance to train |
+| v15 physics_residual | learn the correction to C·Q_QL instead of Q̄ | helps the GP on kinetic ID (−2.1 / −6.3, p < 0.03); no gain on adiabatic OOD; rescues weak models, not the best one |
 
 Reading so far
 1. Cheap linear-run information (γ(k_y), W(k_y), Q_QL) plus the four operating parameters is enough to predict Q̄ well from t = 0. The 80 nonlinear steps are not needed.
