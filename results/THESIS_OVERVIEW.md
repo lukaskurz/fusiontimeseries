@@ -1,4 +1,4 @@
-# Thesis experiments overview (as of 2026-12-19, v1 to v17)
+# Thesis experiments overview (as of 2026-12-19, v1 to v18)
 
 Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end of the run, t up to ~1000). Test sets: dataset splits, adiabatic test_id 35 / test_ood 28, kinetic test_id 52 / test_ood 34. All numbers RMSE; details, CIs and tests in each folder's README.
 
@@ -18,6 +18,7 @@ Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end
 | v12 stacking | does the TSFM add information in an ensemble? | NNLS stack on train out-of-fold gives the TSFM weight 0 (both kinds) |
 | v13 fullres | 800-step dt 0.4 vs dt 1.2 (pilot, n = 10) | full resolution hurts: plain rollout diverges (169 vs 14), seeded 27 vs 12 |
 | v14 error_analysis | what makes the test sets hard? | adiabatic OOD = sparse interior with high R/L_T, not extrapolation; kinetic OOD = ε extrapolation (0.19 to 0.30); errors do not grow with distance to train |
+| v18 t0_finetune | Chronos-2 BilinearLoRA finetuned on the t = 0 task (28 min) | best TSFM trace so far (25.8 / 17.2 vs median5 27.1 / 18.1); Q̄ ties median5 (18.2 / 28.2), far from v17 (12.5 / 16.4) |
 | v17 honest_pick | one model per dataset picked by sibling-grouped train CV | **headline: adiabatic 12.5 / 16.4 (GP on the C·Q_QL correction), kinetic 6.3 / 5.7 (per-k_y rule)**, vs C·Q_QL 15.5 / 30.8 and 12.7 / 10.0; within 1 to 2 of best-on-test |
 | v16 ky_rule | learned per-k_y saturation rule, summed | kinetic ID 6.3 (best so far, Wilcoxon p 0.048), kinetic OOD ties 5.6; adiabatic worse (20.3 / 30.5); gives the k_y spectrum (share error 0.13 to 0.21) |
 | v15 physics_residual | learn the correction to C·Q_QL instead of Q̄ | helps the GP on kinetic ID (−2.1 / −6.3, p < 0.03); no gain on adiabatic OOD; rescues weak models, not the best one |
@@ -29,4 +30,4 @@ Reading so far
 2. Simple predictors on those features (kNN, GP, boosting) match or beat every TSFM setting tried. The TSFM is only strong with oracle-level examples.
 3. The one positive TSFM signal: on kinetic data it corrects a weak regressor's large errors (v8), and it does not destroy a strong regressor's estimate.
 
-Not yet done: GyroSwin on the new test sets (the repro folder on the share only covers the old 6 / 5 runs and the old target); finetuning Chronos-2 directly on the t = 0 task (about 1 h training on the Mac, needs Lukas's OK).
+Not yet done: GyroSwin on the new test sets (the repro folder on the share only covers the old 6 / 5 runs and the old target); finetuned TSFM with the v17 regressor level as the retrieval proxy.
