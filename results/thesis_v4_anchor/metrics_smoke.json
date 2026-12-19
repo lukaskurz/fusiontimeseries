@@ -1,0 +1,109 @@
+{
+  "experiment": "thesis_v4_anchor_smoke",
+  "model": "chronos_bolt",
+  "k": 5,
+  "hardware": {
+    "cpu": "Apple M1 Max",
+    "n_cpu": 10,
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "python": "3.13.5",
+    "device": "mps"
+  },
+  "runtime": {
+    "wall_s": 4.1,
+    "cpu_s": 3.6,
+    "mean_cpu_load_cores": 0.87,
+    "peak_rss_mb": 1054.1,
+    "model_calls": 20
+  },
+  "results": {
+    "test_id": {
+      "lin_gamma": {
+        "knn": {
+          "anchor_only": {
+            "n": 3,
+            "rmse": 9.400771987223344,
+            "ci_low": 1.338438230375e-10,
+            "ci_high": 16.28261471224107
+          },
+          "scaled": {
+            "n": 3,
+            "rmse": 6.176109729553288,
+            "ci_low": 1.338438230375e-10,
+            "ci_high": 10.697335844706771
+          },
+          "scaled_vs_anchor": {
+            "n": 3,
+            "rmse_a": 6.176109729553288,
+            "rmse_b": 9.400771987223344,
+            "rmse_diff": -3.2246622576700554,
+            "diff_ci_low": -5.585278867534299,
+            "diff_ci_high": 0.0,
+            "bootstrap_p": 0.591,
+            "wilcoxon_p": 1.0
+          },
+          "blend": {
+            "n": 3,
+            "rmse": 27.527740402937876,
+            "ci_low": 9.405437217646855e-09,
+            "ci_high": 47.67944499545496
+          },
+          "blend_vs_anchor": {
+            "n": 3,
+            "rmse_a": 27.527740402937876,
+            "rmse_b": 9.400771987223344,
+            "rmse_diff": 18.126968415714533,
+            "diff_ci_low": -5.608388808569846e-08,
+            "diff_ci_high": 31.396830283213887,
+            "bootstrap_p": 0.5128,
+            "wilcoxon_p": 0.75
+          }
+        }
+      }
+    },
+    "test_ood": {
+      "lin_gamma": {
+        "knn": {
+          "anchor_only": {
+            "n": 3,
+            "rmse": 42.602555348398404,
+            "ci_low": 2.3013797007175896,
+            "ci_high": 72.12298752318821
+          },
+          "scaled": {
+            "n": 3,
+            "rmse": 52.45447520892925,
+            "ci_low": 0.5245937381132961,
+            "ci_high": 89.97924610638884
+          },
+          "scaled_vs_anchor": {
+            "n": 3,
+            "rmse_a": 52.45447520892925,
+            "rmse_b": 42.602555348398404,
+            "rmse_diff": 9.851919860530849,
+            "diff_ci_low": -2.8595088251442817,
+            "diff_ci_high": 17.856258583200628,
+            "bootstrap_p": 0.5866,
+            "wilcoxon_p": 1.0
+          },
+          "blend": {
+            "n": 3,
+            "rmse": 55.669528400646975,
+            "ci_low": 10.584058536039507,
+            "ci_high": 95.02837237263286
+          },
+          "blend_vs_anchor": {
+            "n": 3,
+            "rmse_a": 55.669528400646975,
+            "rmse_b": 42.602555348398404,
+            "rmse_diff": 13.06697305224857,
+            "diff_ci_low": -2.9794881216677283,
+            "diff_ci_high": 22.905384849444644,
+            "bootstrap_p": 0.2892,
+            "wilcoxon_p": 0.5
+          }
+        }
+      }
+    }
+  }
+}
