@@ -10,8 +10,10 @@ What it fetches (all into ``data/ukaea/``, which must stay out of git: restricte
 * ``adiabatic_extra/``: diagnostics.npz of the 25 extra test_id runs (``av0x_*``),
   which hold the flux trace (``trace.t``, ``trace.flux``).
 * ``adiabatic_ood/``: metadata_light.pkl of the 28 test_ood runs (flux trace inside).
-* ``kinetic/``: per kinetic run, only the ``trace.*`` arrays (flux and per-ky growth
-  over time) and ``conditions.json``. They are cut out on the server first, so the
+* ``adiabatic_runs/``: the 300 GKW runs (``av0_*``): frame fluxes (dt 1.2) and, where kept,
+  the extended trace to t ~1000, plus the old folder name (iteration_N).
+* ``kinetic/``: per kinetic run, only the ``trace.*`` / ``frames.flux`` arrays (flux and per-ky
+  growth over time) and ``conditions.json``. They are cut out on the server first, so the
   2.4 GB of full diagnostics are not copied.
 
 Existing local files are skipped. Run from the repo root:
@@ -31,24 +33,45 @@ ROOT = "/restricteddata/ukaea/gyrokinetics"
 LOCAL = Path(__file__).parent.resolve() / "ukaea"
 REMOTE_TMP = "ukaea_extract"  # in the remote home directory
 
-KINETIC_EXTRACT = r"""
+EXTRACT = r"""
 import json, os, numpy as np
-src = "{root}/preprocessed_v2/kinetic/runs"
-dst = os.path.expanduser("~/{tmp}/kinetic")
+src = "{root}/preprocessed_v2/{kind}/runs"
+dst = os.path.expanduser("~/{tmp}/{kind}")
 os.makedirs(dst, exist_ok=True)
+keep = ("trace.", "frames.t", "frames.flux", "params.")
 n = 0
 for r in sorted(os.listdir(src)):
+    if not r.startswith("{prefix}"):
+        continue
     out = os.path.join(dst, r + ".npz")
     p = os.path.join(src, r)
     if os.path.exists(out) or not os.path.exists(p + "/diagnostics.npz"):
         continue
     d = np.load(p + "/diagnostics.npz")
-    arrs = {{k: d[k] for k in d.files if k.startswith("trace.") or k.startswith("params.")}}
-    cond = open(p + "/conditions.json").read() if os.path.exists(p + "/conditions.json") else "{{}}"
-    np.savez_compressed(out, conditions_json=np.array(cond), **arrs)
+    arrs = {{k: d[k] for k in d.files if k.startswith(keep) and not k.startswith("frames.fluxspec")}}
+    meta = {{}}
+    for f in ("conditions.json", "manifest.json"):
+        if os.path.exists(p + "/" + f):
+            meta[f] = json.load(open(p + "/" + f))
+    old = meta.get("manifest.json", {{}}).get("provenance", {{}}).get("old_folder_name", "")
+    np.savez_compressed(out, conditions_json=np.array(json.dumps(meta.get("conditions.json", {{}}))),
+                        old_folder_name=np.array(old), **arrs)
     n += 1
 print("extracted", n)
 """
+
+
+def pull_extracted(kind: str, prefix: str, local_dir: str) -> None:
+    """Cut the small arrays out of each run's diagnostics on the server, then tar them over."""
+    script = EXTRACT.format(root=ROOT, tmp=REMOTE_TMP, kind=kind, prefix=prefix)
+    print(ssh("python3 - <<'EOF'\n" + script + "\nEOF").strip())
+    (LOCAL / local_dir).mkdir(parents=True, exist_ok=True)
+    tar = subprocess.Popen(
+        ["ssh", "-o", "BatchMode=yes", HOST, f"tar -C {REMOTE_TMP}/{kind} -cf - ."], stdout=subprocess.PIPE
+    )
+    subprocess.run(["tar", "-C", str(LOCAL / local_dir), "-xf", "-"], stdin=tar.stdout, check=True)
+    if tar.wait() != 0:
+        raise RuntimeError("remote tar failed")
 
 
 def run(cmd: list[str]) -> str:
@@ -100,15 +123,12 @@ def get_adiabatic_ood() -> None:
 
 
 def get_kinetic() -> None:
-    print(ssh("python3 - <<'EOF'\n" + KINETIC_EXTRACT.format(root=ROOT, tmp=REMOTE_TMP) + "\nEOF").strip())
-    # One tar stream instead of ~490 scp connections; existing files are overwritten.
-    LOCAL.mkdir(parents=True, exist_ok=True)
-    tar = subprocess.Popen(
-        ["ssh", "-o", "BatchMode=yes", HOST, f"tar -C {REMOTE_TMP} -cf - kinetic"], stdout=subprocess.PIPE
-    )
-    subprocess.run(["tar", "-C", str(LOCAL), "-xf", "-"], stdin=tar.stdout, check=True)
-    if tar.wait() != 0:
-        raise RuntimeError("remote tar failed")
+    pull_extracted("kinetic", "", "kinetic")
+
+
+def get_adiabatic_runs() -> None:
+    """The 300 GKW train/ID runs (av0_*): frame fluxes (dt 1.2) and, where kept, the full trace to t ~1000."""
+    pull_extracted("adiabatic", "av0_", "adiabatic_runs")
 
 
 STEPS = {
@@ -117,6 +137,7 @@ STEPS = {
     "adiabatic_extra": get_adiabatic_extra,
     "adiabatic_ood": get_adiabatic_ood,
     "kinetic": get_kinetic,
+    "adiabatic_runs": get_adiabatic_runs,
 }
 
 
