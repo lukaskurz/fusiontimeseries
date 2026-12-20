@@ -1,4 +1,4 @@
-# Thesis experiments overview (as of 2026-12-19, v1 to v28)
+# Thesis experiments overview (as of 2026-12-19, v1 to v29)
 
 Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end of the run, t up to ~1000). Test sets: dataset splits, adiabatic test_id 35 / test_ood 28, kinetic test_id 52 / test_ood 34. All numbers RMSE; details, CIs and tests in each folder's README.
 
@@ -18,6 +18,7 @@ Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end
 | v12 stacking | does the TSFM add information in an ensemble? | NNLS stack on train out-of-fold gives the TSFM weight 0 (both kinds) |
 | v13 fullres | 800-step dt 0.4 vs dt 1.2 (pilot, n = 10) | full resolution hurts: plain rollout diverges (169 vs 14), seeded 27 vs 12 |
 | v14 error_analysis | what makes the test sets hard? | adiabatic OOD = sparse interior with high R/L_T, not extrapolation; kinetic OOD = ε extrapolation (0.19 to 0.30); errors do not grow with distance to train |
+| v29 multifidelity | AR1 / NARGP GPs with Q_QL as low fidelity, per-run noise | no gain: fitted ρ ≈ 0.92 to 0.96, so the v17 GP-on-correction already is the AR1 model; per-run noise (2 to 4%) changes nothing |
 | v28 tabicl | TabICLv2 (open tabular foundation model), no training | level with the v17 picks (resid variant 12.3 / 20.9 / 7.4 / 4.1; all n.s. by bootstrap), beats C·Q_QL on all four sets; 80% intervals cover 0.77 to 0.88 |
 | v27 pysr | symbolic formula for log(Q̄ / C·Q_QL) | score-chosen formulas beat C·Q_QL by 2 to 3 on ID (13.1 / 9.8) but not the v17 picks; ≤ 10-term formulas barely help; recurring terms −log Q_QL, ŝ·R/L_n, T_e/T_i |
 | v26 nnsat | per-k_y rule in NN-SAT3 form (potential target, γ_max / k_y,max normalization) | worse than v16 everywhere (adiabatic 22.5 / 31.7, kinetic 8.9 / 10.6 at best); normalization drops the absolute drive |
