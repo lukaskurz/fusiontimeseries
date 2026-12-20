@@ -1,4 +1,4 @@
-# Thesis experiments overview (as of 2026-12-19, v1 to v22)
+# Thesis experiments overview (as of 2026-12-19, v1 to v23)
 
 Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end of the run, t up to ~1000). Test sets: dataset splits, adiabatic test_id 35 / test_ood 28, kinetic test_id 52 / test_ood 34. All numbers RMSE; details, CIs and tests in each folder's README.
 
@@ -18,6 +18,7 @@ Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end
 | v12 stacking | does the TSFM add information in an ensemble? | NNLS stack on train out-of-fold gives the TSFM weight 0 (both kinds) |
 | v13 fullres | 800-step dt 0.4 vs dt 1.2 (pilot, n = 10) | full resolution hurts: plain rollout diverges (169 vs 14), seeded 27 vs 12 |
 | v14 error_analysis | what makes the test sets hard? | adiabatic OOD = sparse interior with high R/L_T, not extrapolation; kinetic OOD = ε extrapolation (0.19 to 0.30); errors do not grow with distance to train |
+| v23 saturation_time | predict t_sat from linear data | log t_sat ≈ 4.5 − 0.35 log γ_max beats the median on 3 of 4 sets; learned models do not beat it; errors stay a factor 1.4 to 2 |
 | v22 conformal | calibrated intervals for the v17 pick | split-conformal 80% / 90% intervals cover 0.69 to 0.97 on all four sets, OOD included |
 | v21 data_efficiency | test error vs number of training simulations | v17 pick beats C·Q_QL reliably from ~30% (≈ 90 runs) except kinetic OOD (~70%); adiabatic OOD still improving at 100% |
 | v20 tabpfn | tabular foundation model on linear features | not run: weights need a one-time license acceptance by Lukas (priorlabs.ai) |
