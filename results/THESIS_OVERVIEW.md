@@ -1,4 +1,4 @@
-# Thesis experiments overview (as of 2026-12-19, v1 to v19)
+# Thesis experiments overview (as of 2026-12-19, v1 to v21)
 
 Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end of the run, t up to ~1000). Test sets: dataset splits, adiabatic test_id 35 / test_ood 28, kinetic test_id 52 / test_ood 34. All numbers RMSE; details, CIs and tests in each folder's README.
 
@@ -18,6 +18,8 @@ Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end
 | v12 stacking | does the TSFM add information in an ensemble? | NNLS stack on train out-of-fold gives the TSFM weight 0 (both kinds) |
 | v13 fullres | 800-step dt 0.4 vs dt 1.2 (pilot, n = 10) | full resolution hurts: plain rollout diverges (169 vs 14), seeded 27 vs 12 |
 | v14 error_analysis | what makes the test sets hard? | adiabatic OOD = sparse interior with high R/L_T, not extrapolation; kinetic OOD = ε extrapolation (0.19 to 0.30); errors do not grow with distance to train |
+| v21 data_efficiency | test error vs number of training simulations | v17 pick beats C·Q_QL reliably from ~30% (≈ 90 runs) except kinetic OOD (~70%); adiabatic OOD still improving at 100% |
+| v20 tabpfn | tabular foundation model on linear features | not run: weights need a one-time license acceptance by Lukas (priorlabs.ai) |
 | v19 ft_level | v18 finetuned model with examples at the v17 regressor level | ties the regressor (14.6 / 16.6 vs 12.5 / 16.4, n.s.); base Chronos-2 here 23.8 / 20.7 |
 | v18 t0_finetune | Chronos-2 BilinearLoRA finetuned on the t = 0 task (28 min) | best TSFM trace so far (25.8 / 17.2 vs median5 27.1 / 18.1); Q̄ ties median5 (18.2 / 28.2), far from v17 (12.5 / 16.4) |
 | v17 honest_pick | one model per dataset picked by sibling-grouped train CV | **headline: adiabatic 12.5 / 16.4 (GP on the C·Q_QL correction), kinetic 6.3 / 5.7 (per-k_y rule)**, vs C·Q_QL 15.5 / 30.8 and 12.7 / 10.0; within 1 to 2 of best-on-test |
