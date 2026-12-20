@@ -1,4 +1,4 @@
-# Thesis experiments overview (as of 2026-12-19, v1 to v25)
+# Thesis experiments overview (as of 2026-12-19, v1 to v26)
 
 Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end of the run, t up to ~1000). Test sets: dataset splits, adiabatic test_id 35 / test_ood 28, kinetic test_id 52 / test_ood 34. All numbers RMSE; details, CIs and tests in each folder's README.
 
@@ -18,6 +18,7 @@ Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end
 | v12 stacking | does the TSFM add information in an ensemble? | NNLS stack on train out-of-fold gives the TSFM weight 0 (both kinds) |
 | v13 fullres | 800-step dt 0.4 vs dt 1.2 (pilot, n = 10) | full resolution hurts: plain rollout diverges (169 vs 14), seeded 27 vs 12 |
 | v14 error_analysis | what makes the test sets hard? | adiabatic OOD = sparse interior with high R/L_T, not extrapolation; kinetic OOD = ε extrapolation (0.19 to 0.30); errors do not grow with distance to train |
+| v26 nnsat | per-k_y rule in NN-SAT3 form (potential target, γ_max / k_y,max normalization) | worse than v16 everywhere (adiabatic 22.5 / 31.7, kinetic 8.9 / 10.6 at best); normalization drops the absolute drive |
 | v25 ql_rules | literature QL rules with ≤ 3 constants (max, SAT3 peak, zonal cap, threshold, scaling law) | none clearly beats C·Q_QL (best −1.3 adiabatic ID, n.s.); H3 baseline was fair; v17 picks still far ahead on OOD and kinetic |
 | v24 transfer | one per-k_y rule for adiabatic + kinetic | joint rule ties in-domain rules (6.0 / 7.1 kinetic, 19.5 / 30.5 adiabatic); zero-shot transfer fails (×3 error) |
 | v23 saturation_time | predict t_sat from linear data | log t_sat ≈ 4.5 − 0.35 log γ_max beats the median on 3 of 4 sets; learned models do not beat it; errors stay a factor 1.4 to 2 |
