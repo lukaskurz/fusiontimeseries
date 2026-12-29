@@ -1,4 +1,4 @@
-# Thesis experiments overview (as of 2026-12-19, v1 to v29)
+# Thesis experiments overview (as of 2026-12-29, v1 to v30)
 
 Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end of the run, t up to ~1000). Test sets: dataset splits, adiabatic test_id 35 / test_ood 28, kinetic test_id 52 / test_ood 34. All numbers RMSE; details, CIs and tests in each folder's README.
 
@@ -18,6 +18,7 @@ Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end
 | v12 stacking | does the TSFM add information in an ensemble? | NNLS stack on train out-of-fold gives the TSFM weight 0 (both kinds) |
 | v13 fullres | 800-step dt 0.4 vs dt 1.2 (pilot, n = 10) | full resolution hurts: plain rollout diverges (169 vs 14), seeded 27 vs 12 |
 | v14 error_analysis | what makes the test sets hard? | adiabatic OOD = sparse interior with high R/L_T, not extrapolation; kinetic OOD = ε extrapolation (0.19 to 0.30); errors do not grow with distance to train |
+| v30 gyroswin_compare | t = 0 models on the GyroSwin benchmark's own 6 / 5 runs and target | pick 25.4 / 29.4 vs GyroSwin large reproduction 23.4 / 25.5 (paper 18.4 / 26.4), C·Q_QL 34.7 / 33.2, paper GPR 43.8 / 59.3 |
 | v29 multifidelity | AR1 / NARGP GPs with Q_QL as low fidelity, per-run noise | no gain: fitted ρ ≈ 0.92 to 0.96, so the v17 GP-on-correction already is the AR1 model; per-run noise (2 to 4%) changes nothing |
 | v28 tabicl | TabICLv2 (open tabular foundation model), no training | level with the v17 picks (resid variant 12.3 / 20.9 / 7.4 / 4.1; all n.s. by bootstrap), beats C·Q_QL on all four sets; 80% intervals cover 0.77 to 0.88 |
 | v27 pysr | symbolic formula for log(Q̄ / C·Q_QL) | score-chosen formulas beat C·Q_QL by 2 to 3 on ID (13.1 / 9.8) but not the v17 picks; ≤ 10-term formulas barely help; recurring terms −log Q_QL, ŝ·R/L_n, T_e/T_i |
@@ -41,4 +42,4 @@ Reading so far
 2. Simple predictors on those features (kNN, GP, boosting) match or beat every TSFM setting tried. The TSFM is only strong with oracle-level examples.
 3. The one positive TSFM signal: on kinetic data it corrects a weak regressor's large errors (v8), and it does not destroy a strong regressor's estimate.
 
-Not yet done: GyroSwin on the new test sets (the repro folder on the share only covers the old 6 / 5 runs and the old target); (none planned).
+Not yet done: GyroSwin on the 35 / 28 test sets (the repro folder on the share only covers the 6 / 5 benchmark runs; those are compared in v30).
