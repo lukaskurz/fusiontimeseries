@@ -19,7 +19,7 @@ Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end
 | v13 fullres | 800-step dt 0.4 vs dt 1.2 (pilot, n = 10) | full resolution hurts: plain rollout diverges (169 vs 14), seeded 27 vs 12 |
 | v14 error_analysis | what makes the test sets hard? | adiabatic OOD = sparse interior with high R/L_T, not extrapolation; kinetic OOD = ε extrapolation (0.19 to 0.30); errors do not grow with distance to train |
 | v31 large_eval | benchmark target on 35 / 28 runs, on all 343 runs (CV) and on held-out regions, incl. the exact Practical Work methods | t = 0 pick 15.1 / 20.5 vs best Practical Work method overall (ft, no examples) 21.5 / 25.0, C·Q_QL 19.7 / 27.1; CV 17.0 vs C·Q_QL 21.3; held-out regions 22.5 vs 22.7, TabICLv2 best there (19.7). **Corrects v2, v3, v5** (examples were cut short) |
-| v30 gyroswin_compare | t = 0 models on the GyroSwin benchmark's own 6 / 5 runs and target | pick 25.4 / 29.4 vs GyroSwin large reproduction 23.4 / 25.5 (paper 18.4 / 26.4), C·Q_QL 34.7 / 33.2, paper GPR 43.8 / 59.3 |
+| v30 gyroswin_compare | t = 0 models on the GyroSwin benchmark's own 6 / 5 runs and target | pick 25.4 / 29.4 vs GyroSwin large reproduction 23.4 / 25.5 (paper 18.4 / 26.4), C·Q_QL 34.7 / 33.2, paper GPR 43.8 / 59.3 with 48 runs but 37.0 / 25.9 with 241 runs; GyroFlow (4 parameters only) 14.4 / 16.4 |
 | v29 multifidelity | AR1 / NARGP GPs with Q_QL as low fidelity, per-run noise | no gain: fitted ρ ≈ 0.92 to 0.96, so the v17 GP-on-correction already is the AR1 model; per-run noise (2 to 4%) changes nothing |
 | v28 tabicl | TabICLv2 (open tabular foundation model), no training | level with the v17 picks (resid variant 12.3 / 20.9 / 7.4 / 4.1; all n.s. by bootstrap), beats C·Q_QL on all four sets; 80% intervals cover 0.77 to 0.88 |
 | v27 pysr | symbolic formula for log(Q̄ / C·Q_QL) | score-chosen formulas beat C·Q_QL by 2 to 3 on ID (13.1 / 9.8) but not the v17 picks; ≤ 10-term formulas barely help; recurring terms −log Q_QL, ŝ·R/L_n, T_e/T_i |
@@ -35,6 +35,7 @@ Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end
 | v17 honest_pick | one model per dataset picked by sibling-grouped train CV | **headline: adiabatic 12.5 / 16.4 (GP on the C·Q_QL correction), kinetic 6.3 / 5.7 (per-k_y rule)**, vs C·Q_QL 15.5 / 30.8 and 12.7 / 10.0; within 1 to 2 of best-on-test |
 | v16 ky_rule | learned per-k_y saturation rule, summed | kinetic ID 6.3 (best so far, Wilcoxon p 0.048), kinetic OOD ties 5.6; adiabatic worse (20.3 / 30.5); gives the k_y spectrum (share error 0.13 to 0.21) |
 | v15 physics_residual | learn the correction to C·Q_QL instead of Q̄ | helps the GP on kinetic ID (−2.1 / −6.3, p < 0.03); no gain on adiabatic OOD; rescues weak models, not the best one |
+| v32 gyroswin_full | GyroSwin large and medium on 59 turbulent test runs (31 / 28), benchmark target | pick 18.3 = GyroSwin large 18.5 (diff −0.2 [−2.6, 2.3]); C·Q_QL 24.1, best 80-step setup 23.5 to 24.0, GyroSwin medium (public) 31.1 |
 
 Honest headline (v17, picked on train only, t = 0, no nonlinear data): adiabatic test_id 12.5, test_ood 16.4; kinetic test_id 6.3, test_ood 5.7.
 
