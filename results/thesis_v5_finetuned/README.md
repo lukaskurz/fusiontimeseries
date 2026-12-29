@@ -36,3 +36,7 @@ RMSE on `Qi_fluxavg` [95% bootstrap CI]. References: kNN mean on γ (k = 5) 12.8
 - No TSFM setting beats the kNN mean on γ: the best ones tie it (ft_w8192 80-step γ: Δ +2.1 ID, −1.2 OOD, n.s.; base t = 0 γ: Δ +5.4 ID, p 0.24). Hypothesis part 1 (finetuned beats base) holds at 80 steps only; part 2 (beats the cheap baselines) is rejected.
 
 Hardware and run time: Apple M1 Max, MPS; base 72 s, ft 156 s, icf_shape 202 s, ft_w8192 179 s wall; 1638 model calls each; peak RSS 1.1 to 1.4 GB.
+
+## Correction (2026-12-29, see thesis_v31_large_eval)
+
+The `80step_lin_gamma_k5` rows used examples cut to 144 of 266 points (see thesis_v2). With whole traces (w512, median decoding, same target) the finetuned model gets 18.7 / 29.9 with γ retrieval and 17.8 / 28.1 with level retrieval. The `80step_k0` and all `t0_*` rows are unaffected. Old numbers above are kept for the record.

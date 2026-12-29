@@ -32,3 +32,7 @@ k=5 gives the same picture (full numbers in `metrics_chronos_bolt.json`).
 - The lin_* kNN predictions use no nonlinear data at all, so they are already a t = 0 predictor (H2 option a): 12.0 ID / 30.0 OOD, against 31 to 35 for the TSFM with 80 nonlinear steps and 15.5 / 30.8 for C·Q_QL.
 
 Hardware and run time: Apple M1 Max, MPS; 74 s wall, 70 s CPU (about 1 core), peak RSS 1.1 GB, 4536 model calls.
+
+## Correction (2026-12-29, see thesis_v31_large_eval)
+
+In this experiment the in-context examples were cut to 144 of 266 points (t = 173), not whole traces as in the Practical Work, so the 80-step TSFM numbers here are too pessimistic. With whole traces (k = 5, median decoding, same target) Chronos-Bolt gets 26.7 / 28.4 with level retrieval, 28.2 / 34.9 with γ retrieval and 15.2 / 19.4 with oracle examples. So the statement that even oracle examples do not help is wrong. H1 for the TSFM stays unsupported: γ retrieval is not better than level retrieval. The kNN results are unaffected. Old numbers above are kept for the record.

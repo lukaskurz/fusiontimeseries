@@ -29,3 +29,7 @@ k = 3 is worse everywhere (ID 34 to 44, OOD 51 to 59); full numbers in `metrics_
 - Neither TSFM beats the model-free baselines: kNN mean on γ 12.8 / 29.2, C·Q_QL 15.5 / 30.8 (t = 0 TSFM vs Q_QL: +8 to +12 on ID, p ≤ 0.02).
 
 Hardware and run time: Apple M1 Max, MPS; 194 s wall, 175 s CPU (about 1 core), peak RSS 1.2 GB, 5670 model calls.
+
+## Correction (2026-12-29, see thesis_v31_large_eval)
+
+The 80-step reference numbers (thesis_v2) used cut examples. Corrected, Chronos-Bolt at 80 steps gets 26.7 to 28.7 on ID, so the t = 0 TSFM (24 to 28) ties it instead of beating it. The t = 0 numbers are unaffected. Old numbers above are kept for the record.

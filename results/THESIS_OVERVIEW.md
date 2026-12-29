@@ -1,4 +1,4 @@
-# Thesis experiments overview (as of 2026-12-29, v1 to v30)
+# Thesis experiments overview (as of 2026-12-29, v1 to v31)
 
 Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end of the run, t up to ~1000). Test sets: dataset splits, adiabatic test_id 35 / test_ood 28, kinetic test_id 52 / test_ood 34. All numbers RMSE; details, CIs and tests in each folder's README.
 
@@ -18,6 +18,7 @@ Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end
 | v12 stacking | does the TSFM add information in an ensemble? | NNLS stack on train out-of-fold gives the TSFM weight 0 (both kinds) |
 | v13 fullres | 800-step dt 0.4 vs dt 1.2 (pilot, n = 10) | full resolution hurts: plain rollout diverges (169 vs 14), seeded 27 vs 12 |
 | v14 error_analysis | what makes the test sets hard? | adiabatic OOD = sparse interior with high R/L_T, not extrapolation; kinetic OOD = ε extrapolation (0.19 to 0.30); errors do not grow with distance to train |
+| v31 large_eval | benchmark target on 35 / 28 runs, on all 343 runs (CV) and on held-out regions, incl. the exact Practical Work methods | t = 0 pick 15.1 / 20.5 vs best Practical Work method overall (ft, no examples) 21.5 / 25.0, C·Q_QL 19.7 / 27.1; CV 17.0 vs C·Q_QL 21.3; held-out regions 22.5 vs 22.7, TabICLv2 best there (19.7). **Corrects v2, v3, v5** (examples were cut short) |
 | v30 gyroswin_compare | t = 0 models on the GyroSwin benchmark's own 6 / 5 runs and target | pick 25.4 / 29.4 vs GyroSwin large reproduction 23.4 / 25.5 (paper 18.4 / 26.4), C·Q_QL 34.7 / 33.2, paper GPR 43.8 / 59.3 |
 | v29 multifidelity | AR1 / NARGP GPs with Q_QL as low fidelity, per-run noise | no gain: fitted ρ ≈ 0.92 to 0.96, so the v17 GP-on-correction already is the AR1 model; per-run noise (2 to 4%) changes nothing |
 | v28 tabicl | TabICLv2 (open tabular foundation model), no training | level with the v17 picks (resid variant 12.3 / 20.9 / 7.4 / 4.1; all n.s. by bootstrap), beats C·Q_QL on all four sets; 80% intervals cover 0.77 to 0.88 |
@@ -36,6 +37,8 @@ Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end
 | v15 physics_residual | learn the correction to C·Q_QL instead of Q̄ | helps the GP on kinetic ID (−2.1 / −6.3, p < 0.03); no gain on adiabatic OOD; rescues weak models, not the best one |
 
 Honest headline (v17, picked on train only, t = 0, no nonlinear data): adiabatic test_id 12.5, test_ood 16.4; kinetic test_id 6.3, test_ood 5.7.
+
+Correction (2026-12-29): the 80-step TSFM numbers in v2 and v5 (and the 80-step reference in v3) used in-context examples cut to t = 173. See v31 and the correction notes in those READMEs.
 
 Reading so far
 1. Cheap linear-run information (γ(k_y), W(k_y), Q_QL) plus the four operating parameters is enough to predict Q̄ well from t = 0. The 80 nonlinear steps are not needed.
