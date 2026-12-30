@@ -36,6 +36,7 @@ Target: dataset Q̄ (`Qi_fluxavg`, mean ion heat flux from saturation to the end
 | v16 ky_rule | learned per-k_y saturation rule, summed | kinetic ID 6.3 (best so far, Wilcoxon p 0.048), kinetic OOD ties 5.6; adiabatic worse (20.3 / 30.5); gives the k_y spectrum (share error 0.13 to 0.21) |
 | v15 physics_residual | learn the correction to C·Q_QL instead of Q̄ | helps the GP on kinetic ID (−2.1 / −6.3, p < 0.03); no gain on adiabatic OOD; rescues weak models, not the best one |
 | v32 gyroswin_full | GyroSwin large and medium on 59 turbulent test runs (31 / 28), benchmark target | pick 18.3 = GyroSwin large 18.5 (diff −0.2 [−2.6, 2.3]); C·Q_QL 24.1, best 80-step setup 23.5 to 24.0, GyroSwin medium (public) 31.1 |
+| v33 gyroflow | public GyroFlow (4 parameters only) on the same 59 runs, plus a leakage check | GyroFlow 19.1, pick 18.3, GyroSwin large 18.5: no measurable difference. GyroFlow 10.2 on the 6 old ID runs (4 of them in its validation list) but 22.1 on the 25 newer ones; best on OOD (17.7) |
 
 Honest headline (v17, picked on train only, t = 0, no nonlinear data): adiabatic test_id 12.5, test_ood 16.4; kinetic test_id 6.3, test_ood 5.7.
 
