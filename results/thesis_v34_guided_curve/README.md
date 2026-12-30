@@ -34,3 +34,5 @@ Setup
 Conclusion: a realistic flux curve from linear runs is possible by scaling the curves of similar runs to the predicted Q̄. Fixing the end point does not make the TSFM add anything beyond a smooth mean curve. To give it a fair chance it would have to generate whole sample curves.
 
 Hardware and run time: Apple M1 Max, MPS for Chronos-2; 42 s wall.
+
+Known flaw (seen in the plots, not fixed): in the three plotted runs the Chronos-2 curve drops suddenly at t ≈ 307, where the last short forecast block starts. This probably costs it some accuracy, also through the rescaling to the end level.
